@@ -4,94 +4,162 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login Admin - Antrean Kantin</title>
+    <title>Login Admin - Kantin Kita</title>
+
     <style>
         * {
             box-sizing: border-box;
-            font-family: Arial, sans-serif;
         }
 
         body {
             margin: 0;
-            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #f4f5f9;
             display: flex;
             justify-content: center;
             align-items: center;
-            background: #f1f5f9;
+            min-height: 100vh;
+            padding: 20px;
         }
 
-        .login-box {
-            width: 360px;
-            padding: 30px;
+        .container {
+            width: 100%;
+            max-width: 420px;
             background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,.08);
+            padding: 35px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
         }
 
         h2 {
             text-align: center;
-            margin-bottom: 8px;
+            color: #172554;
+            margin-bottom: 10px;
         }
 
-        p {
+        .subtitle {
             text-align: center;
-            color: #64748b;
+            color: #777;
             margin-bottom: 25px;
         }
 
         label {
             display: block;
             margin-bottom: 7px;
+            font-weight: bold;
+            color: #333;
         }
 
         input {
             width: 100%;
-            padding: 11px;
-            margin-bottom: 16px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            font-size: 14px;
         }
 
         button {
             width: 100%;
-            padding: 12px;
-            background: #2563eb;
-            color: white;
+            padding: 13px;
             border: none;
-            border-radius: 6px;
+            border-radius: 7px;
+            background: #172554;
+            color: white;
+            font-size: 16px;
             cursor: pointer;
         }
 
+        button:hover {
+            background: #263d80;
+        }
+
+        .link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        a {
+            color: #e87928;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
         .error {
-            color: red;
-            font-size: 13px;
-            margin-bottom: 12px;
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 10px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+            padding: 10px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+            font-size: 14px;
         }
     </style>
 </head>
+
 <body>
-    <div class="login-box">
-        <h2>Login Admin</h2>
-        <p>Sistem Antrean Kantin</p>
 
-        @if ($errors->any())
-            <div class="error">
-                {{ $errors->first() }}
-            </div>
-        @endif
+<div class="container">
 
-        <form action="{{ route('admin.login.process') }}" method="POST">
-            @csrf
+    <h2>Login Admin</h2>
+    <p class="subtitle">Masuk ke dashboard admin Kantin Kita</p>
 
-            <label>Email</label>
-            <input type="email" name="email"
-                   value="{{ old('email') }}" required>
+    @if ($errors->any())
+        <div class="error">
+            @foreach ($errors->all() as $error)
+                <div>{{ $error }}</div>
+            @endforeach
+        </div>
+    @endif
 
-            <label>Password</label>
-            <input type="password" name="password" required>
+    @if (session('success'))
+        <div class="success">
+            {{ session('success') }}
+        </div>
+    @endif
 
-            <button type="submit">Masuk</button>
-        </form>
+    <form action="{{ route('admin.login.process') }}" method="POST">
+        @csrf
+
+        <label>Email</label>
+        <input
+            type="email"
+            name="email"
+            value="{{ old('email') }}"
+            placeholder="Masukkan email admin"
+            required
+        >
+
+        <label>Password</label>
+        <input
+            type="password"
+            name="password"
+            placeholder="Masukkan password"
+            required
+        >
+
+        <button type="submit">Login Admin</button>
+    </form>
+
+    <div class="link">
+        <a href="{{ route('menu.index') }}">Kembali ke halaman utama</a>
     </div>
+
+    <div class="link">
+        Login sebagai pelanggan?
+        <a href="{{ route('pelanggan.login') }}">Klik di sini</a>
+    </div>
+
+</div>
+
 </body>
 </html>

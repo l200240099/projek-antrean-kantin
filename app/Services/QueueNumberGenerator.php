@@ -10,7 +10,6 @@ class QueueNumberGenerator
     public function generate(): string
     {
         return DB::transaction(function () {
-
             $today = Carbon::today()->toDateString();
 
             DB::table('daily_queue_counters')->insertOrIgnore([
@@ -34,7 +33,8 @@ class QueueNumberGenerator
                     'updated_at' => now(),
                 ]);
 
-            return 'A' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+            return 'A' . Carbon::today()->format('Ymd') . '-' .
+                str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
         });
     }
 }

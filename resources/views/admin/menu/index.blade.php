@@ -85,6 +85,20 @@
 
         .edit-button,
         .delete-button,
+        .permanent-delete-button {
+            background: #dc2626;
+            padding: 7px 11px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            font-size: 13px;
+            margin: 2px;
+        }
+
+        .permanent-delete-button:hover {
+            background: #991b1b;
+        }
         .activate-button {
             padding: 7px 11px;
             border: none;
@@ -165,6 +179,12 @@
         @if (session('success'))
             <div class="success">
                 {{ session('success') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div style="padding:12px; margin-bottom:18px; background:#fee2e2; color:#991b1b; border-radius:7px;">
+                {{ session('error') }}
             </div>
         @endif
 
@@ -256,6 +276,19 @@
                                         </button>
                                     </form>
                                 @endif
+                                <form
+                                    action="{{ route('admin.menu.forceDelete', $menu->id) }}"
+                                    method="POST"
+                                    style="display:inline;"
+                                    onsubmit="return confirm('Yakin ingin menghapus menu ini secara permanen? Tindakan ini tidak dapat dibatalkan.')"
+                                >
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button type="submit" class="permanent-delete-button">
+                                        Hapus
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     @empty

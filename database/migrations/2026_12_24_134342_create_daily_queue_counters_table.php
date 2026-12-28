@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -8,16 +9,18 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('daily_queue_counters', function (Blueprint $table) {
-            $table->id();
-            $table->date('queue_date')->unique();
-            $table->unsignedInteger('last_number')->default(0);
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('daily_queue_counters')) {
+            Schema::create('daily_queue_counters', function (Blueprint $table) {
+                $table->id();
+                $table->date('queue_date')->unique();
+                $table->unsignedInteger('last_number')->default(0);
+                $table->timestamps();
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('daily_queue_counters');
+        // Tidak menghapus tabel agar data antrean tetap aman.
     }
 };

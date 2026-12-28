@@ -124,4 +124,42 @@ public function activate($id)
     return redirect()->route('admin.menu.index')
         ->with('success', 'Menu berhasil diaktifkan kembali!');
 }
+// Menghapus menu secara permanen
+public function forceDelete($id)
+{
+    $menu = DB::table('menus')
+        ->where('id', $id)
+        ->first();
+
+    abort_if(!$menu, 404);
+
+    // Memeriksa apakah menu pernah digunakan dalam pesanan
+    $pernahDipesan = DB::table('order_details')
+        ->where('menu_id', $id)
+        ->exists();
+
+    if ($pernahDipesan) {
+        return redirect()
+            ->route('admin.menu.index')
+            ->with('error', 'Menu tidak dapat dihapus karena sudah memiliki riwayat pesanan. Silakan nonaktifkan menu.');
+    }
+
+    // Menghapus data menu
+    DB::table('menus')
+        ->where('id', $id)
+        ->delete();
+
+    // Menghapus file gambar jika tersedia
+    if ($menu->gambar) {
+        $path = public_path('images/menu/' . basename($menu->gambar));
+
+        if (file_exists($path)) {
+            unlink($path);
+        }
+    }
+
+    return redirect()
+        ->route('admin.menu.index')
+        ->with('success', 'Menu berhasil dihapus secara permanen!');
+}
 }

@@ -1,4 +1,4 @@
-
+﻿
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -173,6 +173,31 @@
             padding: 20px 0;
         }
 
+        .checkout-container {
+            text-align: right;
+            margin-top: 20px;
+        }
+
+        .checkout-button {
+            display: inline-block;
+            background: #1e3a8a;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .checkout-button:hover {
+            background: #2563eb;
+        }
+
+        .checkout-button.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
         @media (max-width: 600px) {
             .container {
                 padding: 25px 5%;
@@ -194,13 +219,106 @@
                 font-size: 18px;
             }
         }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .brand {
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a,
+        .nav-links span {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+
+        .nav-links form {
+            margin: 0;
+        }
+
+        .nav-button,
+        .register-button {
+            background: #f59e0b;
+            color: #1e3a8a !important;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                align-items: flex-start;
+            }
+
+            .nav-links {
+                gap: 12px;
+            }
+        }
     </style>
 </head>
 
 <body>
 
 <header>
-    <h1>Kantin Kita</h1>
+    <nav class="navbar">
+        <a href="{{ route('menu.index') }}" class="brand">
+            KANTIN KITA
+        </a>
+
+        <div class="nav-links">
+            <a href="{{ route('menu.index') }}">Beranda</a>
+            <a href="{{ route('menu.index') }}">Menu</a>
+            <a href="#keranjang">Keranjang</a>
+
+            @auth
+                @if (auth()->user()->role === 'pelanggan')
+                    <span>Halo, {{ auth()->user()->name }}</span>
+
+                    <form action="{{ route('pelanggan.logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="nav-button">
+                            Logout
+                        </button>
+                    </form>
+                @elseif (auth()->user()->role === 'admin')
+                    <a href="{{ route('admin.dashboard') }}">Dashboard Admin</a>
+                @endif
+            @else
+                <a href="{{ route('pelanggan.login') }}">Login</a>
+                <a href="{{ route('pelanggan.register') }}" class="register-button">
+                    Daftar
+                </a>
+                <a href="{{ route('admin.login') }}">Admin</a>
+            @endauth
+        </div>
+    </nav>
+
+    <h1>Selamat Datang di Kantin Kita!</h1>
     <p>Temukan makanan dan minuman favoritmu!</p>
 </header>
 
@@ -270,6 +388,7 @@
 
     <!-- Keranjang Pesanan -->
     <div class="cart-section" id="keranjang">
+
         <h2>Keranjang Pesanan (<span id="cart-count">0</span>)</h2>
 
         <div id="cart-items">
@@ -279,21 +398,44 @@
         <div class="cart-total">
             Total: <span id="cart-total">Rp0</span>
         </div>
+
+        <div class="checkout-container">
+            <a href="{{ route('orders.create') }}"
+               id="checkout-button"
+               class="checkout-button">
+                Checkout Pesanan
+            </a>
+        </div>
+
     </div>
 
 </div>
 
 <script>
-    const cart = {};
+    // Mengambil data keranjang dari localStorage
+    let cart = {};
+
+    try {
+        cart = JSON.parse(localStorage.getItem('kantin_cart')) || {};
+    } catch (error) {
+        cart = {};
+    }
 
     const cartItems = document.getElementById('cart-items');
     const cartCount = document.getElementById('cart-count');
     const cartTotal = document.getElementById('cart-total');
+    const checkoutButton = document.getElementById('checkout-button');
 
     function formatRupiah(number) {
         return 'Rp' + Number(number).toLocaleString('id-ID');
     }
 
+    // Menyimpan keranjang
+    function saveCart() {
+        localStorage.setItem('kantin_cart', JSON.stringify(cart));
+    }
+
+    // Menampilkan keranjang
     function renderCart() {
         cartItems.innerHTML = '';
 
@@ -305,6 +447,12 @@
         if (items.length === 0) {
             cartItems.innerHTML =
                 '<p class="empty-cart">Keranjang masih kosong.</p>';
+
+            checkoutButton.classList.add('disabled');
+            checkoutButton.setAttribute('aria-disabled', 'true');
+        } else {
+            checkoutButton.classList.remove('disabled');
+            checkoutButton.removeAttribute('aria-disabled');
         }
 
         items.forEach(item => {
@@ -359,8 +507,11 @@
 
         cartCount.textContent = jumlah;
         cartTotal.textContent = formatRupiah(total);
+
+        saveCart();
     }
 
+    // Menambah, mengurangi, dan menghapus menu
     document.addEventListener('click', function(event) {
         const addButton = event.target.closest('.add-button');
 
@@ -405,6 +556,9 @@
 
         renderCart();
     });
+
+    // Tampilkan keranjang saat halaman dibuka
+    renderCart();
 </script>
 
 </body>

@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -9,28 +8,27 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('orders', function (Blueprint $table) {
-            $table->string('queue_number')
-                ->nullable()
-                ->unique();
+        if (!Schema::hasColumn('orders', 'queue_number')) {
+            Schema::table('orders', function (Blueprint $table) {
+                $table->string('queue_number')->nullable()->unique();
+            });
+        }
 
-            $table->string('payment_method')
-                ->nullable();
+        if (!Schema::hasColumn('orders', 'payment_method')) {
+            Schema::table('orders', function (Blueprint $table) {
+                $table->string('payment_method')->nullable();
+            });
+        }
 
-            $table->string('payment_status')
-                ->default('belum_dibayar');
-        });
+        if (!Schema::hasColumn('orders', 'payment_status')) {
+            Schema::table('orders', function (Blueprint $table) {
+                $table->string('payment_status')->default('belum_dibayar');
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('orders', function (Blueprint $table) {
-            $table->dropUnique(['queue_number']);
-            $table->dropColumn([
-                'queue_number',
-                'payment_method',
-                'payment_status'
-            ]);
-        });
+        // Tidak menghapus kolom agar data pesanan tetap aman.
     }
 };
