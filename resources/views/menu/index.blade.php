@@ -85,8 +85,9 @@
         .menu-image {
             width: 100%;
             height: 160px;
-            object-fit: cover;
-            border-radius: 10px;
+            object-fit: contain;
+            object-position: center;
+            background-color: #ffffff;border-radius: 10px;
             margin-bottom: 12px;
             display: block;
         }

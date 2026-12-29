@@ -14,21 +14,17 @@ class OrderController extends Controller
     public function create()
     {
         if (auth()->user()->role !== 'pelanggan') {
-    abort(403, 'Hanya pelanggan yang dapat membuat pesanan.');
-    }
-    // Mengambil data keranjang dari form checkout.
-    // Mendukung nama field items maupun items_json.
+            abort(403, 'Hanya pelanggan yang dapat membuat pesanan.');
+        }
 
         return view('orders.create');
     }
 
     public function store(Request $request, QueueNumberGenerator $queueGenerator)
     {
-
+        if (auth()->user()->role !== 'pelanggan') {
             abort(403, 'Hanya pelanggan yang dapat membuat pesanan.');
         }
-
-        // Mengambil data keranjang dari form checkout.
 
         // Mengambil data keranjang dari form checkout.
         // Mendukung nama field items maupun items_json.
@@ -54,7 +50,7 @@ class OrderController extends Controller
 
         // Memastikan field items berbentuk array.
         $request->merge([
-            'itif (auth()->user()->role !== 'pelanggan') {ems' => $items,
+            'items' => $items,
         ]);
 
         // Validasi data pesanan.
@@ -131,7 +127,6 @@ class OrderController extends Controller
             ->with('success', 'Pesanan berhasil dibuat.');
     }
 
-
     public function simulatePayment(Order $order)
     {
         // Memastikan pesanan milik pelanggan yang sedang login.
@@ -183,5 +178,3 @@ class OrderController extends Controller
         return view('orders.show', compact('order'));
     }
 }
-
-ini coba ubah kamu yg mana?
